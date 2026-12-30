@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nutanix WFO Tracker — Surbhi Sharma</title>
+  <meta name="theme-color" content="#7855FA" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            nutanix: {
+              DEFAULT: '#7855FA',
+              dark: '#5E38E8',
+              light: '#EDE9FE',
+              indigo: '#1E1B4B',
+              slate: '#0F172A',
+              mint: '#10B981',
+              amber: '#F59E0B',
+              rose: '#EF4444'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth custom scrollbar & mobile polish */
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', sans-serif; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Radial progress animation */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Subtle Material 3 elevation */
+    .m3-card {
+      box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .dark .m3-card {
+      box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Tab transition */
+    .tab-pane {
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast notification */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-anim {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex items-center justify-center sm:py-6 transition-colors duration-300">
+
+  <!-- Mobile App Container (Android-style crisp frame on desktop, full width on mobile) -->
+  <div id="app-shell" class="relative w-full sm:max-w-[430px] h-screen sm:h-[880px] sm:max-h-[94vh] bg-slate-50 dark:bg-slate-900 sm:rounded-[34px] sm:border-[6px] sm:border-slate-800 dark:sm:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+
+    <!-- Simulated Android Status Bar (visible on larger screens) -->
+    <div class="hidden sm:flex items-center justify-between px-6 pt-2.5 pb-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 select-none bg-white dark:bg-slate-900">
+      <span>12:29</span>
+      <div class="w-16 h-4 bg-slate-900 dark:bg-slate-950 rounded-full mx-auto"></div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C7.95 3 4.21 4.34 1.2 6.6L3 9c2.5-1.88 5.62-3 9-3s6.5 1.12 9 3l1.8-2.4C19.79 4.34 16.05 3 12 3zm0 6c-2.61 0-5.01.87-6.94 2.34L7 13.8C8.42 12.67 10.14 12 12 12s3.58.67 5 1.8l1.94-2.46C17.01 9.87 14.61 9 12 9zm0 6c-1.31 0-2.51.44-3.47 1.17L12 20.5l3.47-4.33C14.51 15.44 13.31 15 12 15z"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17 5v14H7V5h10m1-2H6c-.55 0-1 .45-1 1v16c0 .55.45 1 1 1h12c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1z"/><rect x="8" y="8" width="8" height="10" rx="1"/></svg>
+      </div>
+    </div>
+
+    <!-- Top App Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-2.5">
+        <!-- Nutanix X-inspired brand mark -->
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-nutanix to-indigo-600 flex items-center justify-center shadow-md shadow-nutanix/25 text-white font-extrabold text-sm tracking-tight">
+          NX
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">NUTANIX</h1>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-nutanix-light text-nutanix-dark dark:bg-nutanix/20 dark:text-violet-300">WFO</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">Hybrid Compliance Tracker</p>
+        </div>
+      </div>
+
+      <!-- Profile Chip & Dark Mode Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" title="Toggle Dark Mode" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <div class="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700">
+          <div id="header-avatar" class="w-6 h-6 rounded-full bg-nutanix text-white text-[10px] font-bold flex items-center justify-center">SS</div>
+          <span id="header-firstname" class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Surbhi</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content Area -->
+    <main id="main-content" class="flex-1 overflow-y-auto hide-scrollbar px-4 pt-4 pb-24 space-y-4">
+
+      <!-- ==================== TAB 1: HOME (DASHBOARD) ==================== -->
+      <section id="tab-home" class="tab-pane space-y-4">
+        <!-- Welcome Banner -->
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400" id="today-date-label">Wednesday, Dec 30, 2026</p>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">Welcome, <span id="welcome-name">Surbhi Sharma</span></h2>
+          </div>
+          <span id="company-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-950 text-white dark:bg-violet-500/20 dark:text-violet-300 border border-indigo-800/30">
+            Nutanix
+          </span>
+        </div>
+
+        <!-- Rolling Window Selector Pills -->
+        <div class="flex items-center justify-between gap-2">
+          <div id="home-window-pills" class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5 w-full">
+            <!-- Dynamically populated: 4W, 8W, 12W, This Week -->
+          </div>
+        </div>
+
+        <!-- Main Compliance Radial Card -->
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-100 dark:border-slate-700/70 flex flex-col items-center relative overflow-hidden">
+          <!-- Subtle top gradient bar -->
+          <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-nutanix via-indigo-500 to-emerald-400"></div>
+
+          <div class="w-full flex items-center justify-between mb-2">
+            <div>
+              <span id="selected-w-title" class="text-xs font-bold uppercase tracking-wider text-slate-400">Last 4 Weeks</span>
+              <p id="selected-w-range" class="text-[11px] text-slate-500 dark:text-slate-400">Dec 7 – Dec 30, 2026</p>
+            </div>
+            <span id="status-badge" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+              Compliant ✓
+            </span>
+          </div>
+
+          <!-- SVG Radial Progress Ring -->
+          <div class="relative w-48 h-48 my-1 flex items-center justify-center">
+            <svg class="w-full h-full" viewBox="0 0 180 180">
+              <!-- Track circle -->
+              <circle cx="90" cy="90" r="74" stroke="currentColor" stroke-width="14" fill="none" class="text-slate-100 dark:text-slate-700/80" />
+              <!-- 75% Target Marker tick (rendered dynamically) -->
+              <line id="target-marker-line" x1="90" y1="6" x2="90" y2="26" stroke="#1E1B4B" stroke-width="3" stroke-linecap="round" class="dark:stroke-white" />
+              <!-- Animated Progress Circle -->
+              <circle id="progress-ring" cx="90" cy="90" r="74" stroke="#7855FA" stroke-width="14" fill="none" stroke-linecap="round" class="progress-ring-circle" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="compliance-pct" class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">0%</span>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Compliance Score</span>
+              <span id="min-target-label" class="text-[10px] font-bold text-nutanix dark:text-violet-300 mt-1 px-2 py-0.5 rounded-full bg-nutanix-light dark:bg-nutanix/20">Target: 75%</span>
+            </div>
+          </div>
+
+          <!-- Exact Formula Breakdown -->
+          <p id="formula-text" class="text-[11px] text-center text-slate-500 dark:text-slate-400 font-medium mt-1">
+            Formula: (0 attended ÷ 0 required days) × 100
+          </p>
+        </div>
+
+        <!-- Quick Mark Today Button -->
+        <button id="btn-mark-today" class="w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] shadow-lg shadow-nutanix/20 bg-nutanix hover:bg-nutanix-dark text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="btn-mark-today-text">Mark Today as In Office</span>
+        </button>
+
+        <!-- Key Metrics 2x2 Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="m3-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 border border-slate-100 dark:border-slate-700/70">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Days In Office</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="metric-attended" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</span>
+              <span id="metric-req-total" class="text-[11px] font-semibold text-slate-400">/ 12</span>
+            </div>
+            <p id="metric-holidays-sub" class="text-[10px] text-amber-600 dark:text-amber-400 font-medium mt-1">0 leave/holiday excl.</p>
+          </div>
+
+          <div class="m3-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 border border-slate-100 dark:border-slate-700/70">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Weeks Compliant</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="metric-weeks-ok" class="text-2xl font-extrabold text-nutanix dark:text-violet-300">0</span>
+              <span id="metric-weeks-total" class="text-[11px] font-semibold text-slate-400">/ 4 wks</span>
+            </div>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">hit weekly target</p>
+          </div>
+
+          <div class="m3-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 border border-slate-100 dark:border-slate-700/70">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Current Streak</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="metric-streak" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
+              <span class="text-[11px] font-medium text-slate-400">wks</span>
+            </div>
+            <p id="metric-streak-sub" class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">consecutive compliant</p>
+          </div>
+
+          <div class="m3-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 border border-slate-100 dark:border-slate-700/70">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Needed / Buffer</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="metric-remaining" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</span>
+              <span class="text-[11px] font-medium text-slate-400">days</span>
+            </div>
+            <p id="metric-remaining-sub" class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">to hit 75% min</p>
+          </div>
+        </div>
+
+        <!-- Interactive Current Week Card -->
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-2xl p-3.5 border border-slate-100 dark:border-slate-700/70">
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100">This Week (Dec 28 – Jan 1)</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">Tap a day to toggle In Office / PTO / WFH</p>
+            </div>
+            <span id="metric-week-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-nutanix-light text-nutanix dark:bg-nutanix/25 dark:text-violet-300">0/3</span>
+          </div>
+          <div id="week-day-pills" class="grid grid-cols-5 gap-2">
+            <!-- Interactive M T W T F pills rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Smart Buffer / What-If Tip Card -->
+        <div id="tip-card" class="rounded-2xl p-4 bg-gradient-to-br from-indigo-950 to-slate-900 dark:from-violet-950/80 dark:to-slate-800 text-white flex items-start gap-3 shadow-md">
+          <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-4 12.74V17a1 1 0 001 1h6a1 1 0 001-1v-2.26A7 7 0 0012 2zm-2 19a1 1 0 001 1h2a1 1 0 001-1v-1h-4v1z"/></svg>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-violet-200">Smart Rolling Insight</h4>
+            <p id="tip-message" class="text-xs text-slate-100/95 leading-relaxed mt-1">
+              Calculating your rolling window buffer...
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: CALENDAR ==================== -->
+      <section id="tab-calendar" class="tab-pane hidden space-y-4">
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70">
+          <!-- Month Navigation -->
+          <div class="flex items-center justify-between mb-4">
+            <button id="cal-prev-month" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="text-center">
+              <h3 id="cal-month-title" class="text-base font-extrabold text-slate-900 dark:text-white">December 2026</h3>
+              <p id="cal-window-label" class="text-[11px] font-semibold text-nutanix dark:text-violet-300">Active Window Highlighted</p>
+            </div>
+            <button id="cal-next-month" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <p class="text-[11px] text-center text-slate-500 dark:text-slate-400 bg-slate-100/80 dark:bg-slate-700/50 rounded-xl py-1.5 px-2 mb-3 font-medium">
+            Tap any weekday to cycle: <span class="font-bold text-slate-700 dark:text-slate-200">Unmarked → Office → Holiday/PTO</span>
+          </p>
+
+          <!-- Day Headers -->
+          <div class="grid grid-cols-8 gap-1 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div>
+            <div class="text-rose-400">Sat</div><div class="text-rose-400">Sun</div>
+            <div class="text-nutanix dark:text-violet-300">Wk</div>
+          </div>
+
+          <!-- Calendar Grid -->
+          <div id="calendar-grid" class="space-y-1.5">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-nutanix"></span> In Office</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-amber-400"></span> Holiday / PTO</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-nutanix-light border border-nutanix/40"></span> In Window</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-slate-200/60 dark:bg-slate-900"></span> Weekend</div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-center text-slate-500 dark:text-slate-400 px-2">
+          Holidays/PTO reduce that week's required days. Weekends are always excluded.
+        </p>
+      </section>
+
+      <!-- ==================== TAB 3: HISTORY / WEEKLY TREND ==================== -->
+      <section id="tab-history" class="tab-pane hidden space-y-4">
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">12-Week Trend</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Active rolling window highlighted</p>
+            </div>
+            <span id="history-window-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-nutanix-light text-nutanix dark:bg-nutanix/25 dark:text-violet-300">Last 4W</span>
+          </div>
+
+          <!-- Bar Chart with dashed 75% threshold line -->
+          <div class="relative h-48 pt-6 pb-2 px-1 flex items-end justify-between border-b border-slate-200 dark:border-slate-700">
+            <!-- 75% Threshold Line -->
+            <div id="history-threshold-line" class="absolute inset-x-0 border-t-2 border-dashed border-rose-400/80 z-10 flex justify-end" style="bottom: calc(75% * 0.78 + 12px);">
+              <span id="history-threshold-label" class="text-[9px] font-bold text-rose-500 bg-white dark:bg-slate-800 px-1 -mt-2.5 rounded">75% Min</span>
+            </div>
+            <!-- Bars populated by JS -->
+            <div id="history-bars" class="w-full h-full flex items-end justify-between gap-1 z-20"></div>
+          </div>
+          <div id="history-bar-labels" class="flex justify-between gap-1 pt-2 text-[9px] font-bold text-slate-500 dark:text-slate-400"></div>
+        </div>
+
+        <!-- Detailed Week Cards -->
+        <div id="history-cards" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SETTINGS & TOOLS ==================== -->
+      <section id="tab-settings" class="tab-pane hidden space-y-4">
+        <!-- Profile Card -->
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-3">Employee Profile</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Full Name</label>
+              <input id="setting-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-nutanix" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Company</label>
+              <input id="setting-company" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-nutanix" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Mandate Rules -->
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-3">Rolling Window Policy</h3>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Default Rolling Window</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Number of weeks evaluated</p>
+              </div>
+              <select id="setting-window-weeks" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-nutanix">
+                <option value="4" selected>4 weeks</option>
+                <option value="6">6 weeks</option>
+                <option value="8">8 weeks</option>
+                <option value="12">12 weeks</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Weekly Mandate</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Required office days per week</p>
+              </div>
+              <select id="setting-weekly-mandate" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-nutanix">
+                <option value="1">1 day / wk</option>
+                <option value="2">2 days / wk</option>
+                <option value="3" selected>3 days / wk</option>
+                <option value="4">4 days / wk</option>
+                <option value="5">5 days / wk</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Min Compliance Threshold</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Rolling pass percentage</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="setting-min-pct" type="number" min="10" max="100" step="5" class="w-16 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-nutanix" />
+                <span class="text-xs font-bold text-slate-500">%</span>
+              </div>
+            </div>
+            <button id="btn-save-settings" class="w-full py-2.5 rounded-xl bg-nutanix hover:bg-nutanix-dark text-white font-bold text-xs transition active:scale-[0.98]">
+              Save Policy & Profile
+            </button>
+          </div>
+        </div>
+
+        <!-- Export & Data Management -->
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-1">Reports & Data</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-export-csv" class="py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-emerald-100 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+              Export CSV
+            </button>
+            <button id="btn-export-json" class="py-2.5 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-indigo-100 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+              Export JSON
+            </button>
+          </div>
+          <button id="btn-reset-demo" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+            Reset to Demo Data (Last 12 Weeks)
+          </button>
+          <button id="btn-clear-all" class="w-full py-2.5 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 font-bold text-xs hover:bg-rose-100 transition">
+            Clear All Attendance Data
+          </button>
+        </div>
+
+        <p class="text-[10px] text-center text-slate-400 pb-2">Nutanix WFO Tracker v2.0 • Rolling Week-wise Edition</p>
+      </section>
+
+      <!-- ==================== TAB 2: CALENDAR ==================== -->
+      <section id="tab-calendar" class="tab-pane hidden space-y-4">
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70">
+          <!-- Month Navigation -->
+          <div class="flex items-center justify-between mb-4">
+            <button id="cal-prev-month" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="text-center">
+              <h3 id="cal-month-title" class="text-base font-extrabold text-slate-900 dark:text-white">December 2026</h3>
+              <p id="cal-quarter-label" class="text-[11px] font-semibold text-nutanix dark:text-violet-300">Q4 2026</p>
+            </div>
+            <button id="cal-next-month" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <!-- Quick Mode Filter -->
+          <div class="flex items-center gap-2 mb-3 bg-slate-100 dark:bg-slate-700/60 p-1 rounded-xl">
+            <button id="cal-mode-office" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold transition bg-white dark:bg-slate-600 text-nutanix dark:text-white shadow-sm">
+              Tap: In Office
+            </button>
+            <button id="cal-mode-holiday" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-600 dark:text-slate-300">
+              Tap: Holiday / Leave
+            </button>
+          </div>
+
+          <!-- Day Headers -->
+          <div class="grid grid-cols-8 gap-1 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div>
+            <div class="text-rose-400">Sat</div><div class="text-rose-400">Sun</div>
+            <div class="text-nutanix dark:text-violet-300">Wk</div>
+          </div>
+
+          <!-- Calendar Grid -->
+          <div id="calendar-grid" class="space-y-1.5">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-nutanix"></span> In Office</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-amber-400"></span> Holiday / PTO</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600"></span> WFH / Unmarked</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-slate-200/60 dark:bg-slate-900"></span> Weekend</div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-center text-slate-500 dark:text-slate-400 px-2">
+          Tip: Unmarked weekdays are automatically counted as WFH/Not in Office. Weekends are always excluded.
+        </p>
+      </section>
+
+      <!-- ==================== TAB 3: HISTORY / QUARTERS ==================== -->
+      <section id="tab-history" class="tab-pane hidden space-y-4">
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">2026 Quarterly Overview</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Compliance vs 75% mandatory threshold</p>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">FY 2026</span>
+          </div>
+
+          <!-- Bar Chart with dashed 75% threshold line -->
+          <div class="relative h-48 pt-4 pb-2 px-2 flex items-end justify-around border-b border-slate-200 dark:border-slate-700">
+            <!-- 75% Threshold Line -->
+            <div class="absolute inset-x-0 border-t-2 border-dashed border-rose-400/80 z-10 flex justify-end" style="bottom: calc(75% * 0.8 + 20px);">
+              <span class="text-[9px] font-bold text-rose-500 bg-white dark:bg-slate-800 px-1 -mt-2.5 rounded">75% Min</span>
+            </div>
+            <!-- Bars populated by JS -->
+            <div id="history-bars" class="w-full h-full flex items-end justify-around z-20"></div>
+          </div>
+          <div id="history-bar-labels" class="flex justify-around pt-2 text-[11px] font-bold text-slate-600 dark:text-slate-300"></div>
+        </div>
+
+        <!-- Detailed Quarter Cards -->
+        <div id="history-cards" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SETTINGS & TOOLS ==================== -->
+      <section id="tab-settings" class="tab-pane hidden space-y-4">
+        <!-- Profile Card -->
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-3">Employee Profile</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Full Name</label>
+              <input id="setting-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-nutanix" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Company</label>
+              <input id="setting-company" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-nutanix" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Mandate Rules -->
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-3">WFO Policy Settings</h3>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Weekly Mandate</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Required office days per week</p>
+              </div>
+              <select id="setting-weekly-mandate" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-nutanix">
+                <option value="1">1 day / wk</option>
+                <option value="2">2 days / wk</option>
+                <option value="3" selected>3 days / wk</option>
+                <option value="4">4 days / wk</option>
+                <option value="5">5 days / wk</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Min Compliance Threshold</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Quarterly pass percentage</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="setting-min-pct" type="number" min="10" max="100" step="5" class="w-16 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-nutanix" />
+                <span class="text-xs font-bold text-slate-500">%</span>
+              </div>
+            </div>
+            <button id="btn-save-settings" class="w-full py-2.5 rounded-xl bg-nutanix hover:bg-nutanix-dark text-white font-bold text-xs transition active:scale-[0.98]">
+              Save Policy & Profile
+            </button>
+          </div>
+        </div>
+
+        <!-- Export & Data Management -->
+        <div class="m3-card bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-1">Reports & Data</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-export-csv" class="py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-emerald-100 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+              Export CSV
+            </button>
+            <button id="btn-export-json" class="py-2.5 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-indigo-100 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+              Export JSON
+            </button>
+          </div>
+          <button id="btn-reset-demo" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+            Reset to Demo Data (Q3 & Q4 2026)
+          </button>
+          <button id="btn-clear-all" class="w-full py-2.5 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 font-bold text-xs hover:bg-rose-100 transition">
+            Clear All Attendance Data
+          </button>
+        </div>
+
+        <p class="text-[10px] text-center text-slate-400 pb-2">Nutanix WFO Tracker v1.0 • Stored locally on device</p>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (Material 3 Android Style) -->
+    <nav class="absolute bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-3 py-2 flex items-center justify-around z-30">
+      <button data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 py-1 px-4 rounded-2xl transition text-nutanix dark:text-violet-300">
+        <div class="nav-pill px-4 py-1 rounded-full bg-nutanix-light dark:bg-nutanix/25 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+        </div>
+        <span class="text-[10px] font-bold">Home</span>
+      </button>
+
+      <button data-tab="calendar" class="nav-btn flex flex-col items-center gap-0.5 py-1 px-4 rounded-2xl transition text-slate-500 dark:text-slate-400">
+        <div class="nav-pill px-4 py-1 rounded-full bg-transparent transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <span class="text-[10px] font-semibold">Calendar</span>
+      </button>
+
+      <button data-tab="history" class="nav-btn flex flex-col items-center gap-0.5 py-1 px-4 rounded-2xl transition text-slate-500 dark:text-slate-400">
+        <div class="nav-pill px-4 py-1 rounded-full bg-transparent transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 15v-4m5 4V7m5 8v-6"/></svg>
+        </div>
+        <span class="text-[10px] font-semibold">History</span>
+      </button>
+
+      <button data-tab="settings" class="nav-btn flex flex-col items-center gap-0.5 py-1 px-4 rounded-2xl transition text-slate-500 dark:text-slate-400">
+        <div class="nav-pill px-4 py-1 rounded-full bg-transparent transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </div>
+        <span class="text-[10px] font-semibold">Settings</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="pointer-events-none fixed sm:absolute bottom-20 left-1/2 -translate-x-1/2 z-50 w-max max-w-[90%]"></div>
+
+    <!-- Custom Confirmation Modal (replaces alert/confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 w-full max-w-xs shadow-2xl border border-slate-100 dark:border-slate-700">
+        <h4 id="modal-title" class="text-base font-extrabold text-slate-900 dark:text-white">Confirm Action</h4>
+        <p id="modal-body" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Are you sure?</p>
+        <div class="flex items-center gap-2.5 mt-5">
+          <button id="modal-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs">Cancel</button>
+          <button id="modal-confirm" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    //  NUTANIX WFO TRACKER — STATE & PERSISTENCE (ROLLING WINDOW EDITION)
+    // =========================================================================
+    const STORAGE_KEY = 'nutanix_wfo_tracker_rolling_v2';
+    // Reference "Today" date: Wednesday, Dec 30, 2026
+    const TODAY_STR = '2026-12-30';
+    const TODAY_DATE = new Date(2026, 11, 30);
+
+    function toDateKey(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getMonday(dt) {
+      const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      const dow = d.getDay(); // 0=Sun..6=Sat
+      const diff = dow === 0 ? -6 : 1 - dow;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function formatShortDate(dt) {
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    // Pre-seed realistic demo data for the last 12 weeks ending Dec 30, 2026
+    function buildDemoRecords() {
+      const records = {}; // 'YYYY-MM-DD': 'office' | 'holiday'
+      const curMon = getMonday(TODAY_DATE);
+
+      // wOffset: 0 = current week (Dec 28 - Jan 1), 11 = 11 weeks ago
+      for (let wOffset = 11; wOffset >= 0; wOffset--) {
+        const mon = new Date(curMon);
+        mon.setDate(curMon.getDate() - wOffset * 7);
+
+        // Varied realistic pattern: mostly 3 days/wk, a couple 2 days/wk, a couple 4 days/wk
+        let officeIndices = [0, 1, 3]; // Mon, Tue, Thu
+        if (wOffset === 9 || wOffset === 5) officeIndices = [1, 3]; // 2 days
+        else if (wOffset === 3) officeIndices = [0, 1, 2, 3]; // 4 days
+        else if (wOffset === 1) officeIndices = [0, 1]; // Christmas week
+        else if (wOffset === 0) officeIndices = [0, 1]; // Current week (Mon Dec 28, Tue Dec 29; Wed Dec 30 unmarked so user can toggle!)
+
+        for (let i = 0; i < 5; i++) {
+          const d = new Date(mon);
+          d.setDate(mon.getDate() + i);
+          if (d > TODAY_DATE) continue;
+          const key = toDateKey(d);
+          if (officeIndices.includes(i)) records[key] = 'office';
+        }
+      }
+
+      // Add a few realistic Holidays / PTO
+      records['2026-11-09'] = 'holiday'; // Diwali Break
+      records['2026-12-25'] = 'holiday'; // Christmas
+      records['2026-10-20'] = 'holiday'; // PTO
+      return records;
+    }
+
+    const DEFAULT_STATE = {
+      profile: { name: 'Surbhi Sharma', company: 'Nutanix' },
+      policy: { weeklyMandate: 3, minPct: 75, rollingWeeks: 4 },
+      darkMode: false,
+      records: buildDemoRecords()
+    };
+
+    let state = loadState();
+    let activeTab = 'home';
+    let selectedWindowWeeks = state.policy.rollingWeeks || 4; // 1, 4, 6, 8, 12
+    let calYear = 2026;
+    let calMonth = 11; // 0-indexed (11 = December)
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+          policy: { ...DEFAULT_STATE.policy, ...(parsed.policy || {}) },
+          records: parsed.records || {}
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save to localStorage', e);
+      }
+    }
+
+    // =========================================================================
+    //  ROLLING WINDOW CALCULATIONS (WEEK-WISE)
+    // =========================================================================
+    function getWeekSummary(mondayDate) {
+      const mandate = Number(state.policy.weeklyMandate) || 3;
+      const minPct = Number(state.policy.minPct) || 75;
+      const fri = new Date(mondayDate);
+      fri.setDate(mondayDate.getDate() + 4);
+
+      let officeDays = 0;
+      let holidayDays = 0;
+      const days = [];
+
+      for (let i = 0; i < 5; i++) {
+        const d = new Date(mondayDate);
+        d.setDate(mondayDate.getDate() + i);
+        const key = toDateKey(d);
+        const st = state.records[key] || null;
+        if (st === 'office') officeDays++;
+        else if (st === 'holiday') holidayDays++;
+        days.push({
+          label: ['M', 'T', 'W', 'T', 'F'][i],
+          key,
+          status: st,
+          isToday: key === TODAY_STR
+        });
+      }
+
+      // Holidays/PTO reduce that week's required days (capped at min 0)
+      const requiredDays = Math.max(0, mandate - holidayDays);
+      const pct = requiredDays > 0 ? Math.round((officeDays / requiredDays) * 1000) / 10 : 100;
+      const isCompliant = requiredDays === 0 || officeDays >= requiredDays;
+
+      return {
+        monday: new Date(mondayDate),
+        friday: fri,
+        label: `${formatShortDate(mondayDate)} – ${formatShortDate(fri)}`,
+        shortLabel: formatShortDate(mondayDate).replace(' ', '\n'),
+        officeDays,
+        holidayDays,
+        requiredDays,
+        pct,
+        isCompliant,
+        days
+      };
+    }
+
+    function getLastNWeeks(n) {
+      const curMon = getMonday(TODAY_DATE);
+      const list = [];
+      for (let i = 0; i < n; i++) {
+        const mon = new Date(curMon);
+        mon.setDate(curMon.getDate() - i * 7);
+        list.push(getWeekSummary(mon));
+      }
+      return list; // index 0 = current week, index n-1 = oldest week
+    }
+
+    function calculateRollingStats(numWeeks) {
+      const minPct = Number(state.policy.minPct) || 75;
+      const weeks = getLastNWeeks(numWeeks);
+
+      const totalOffice = weeks.reduce((sum, w) => sum + w.officeDays, 0);
+      const totalHolidays = weeks.reduce((sum, w) => sum + w.holidayDays, 0);
+      const totalRequired = weeks.reduce((sum, w) => sum + w.requiredDays, 0);
+      const weeksCompliant = weeks.filter(w => w.isCompliant).length;
+
+      const rawPct = totalRequired > 0 ? (totalOffice / totalRequired) * 100 : 100;
+      const compliancePct = Math.round(rawPct * 10) / 10;
+      const minRequiredDays = Math.ceil((minPct / 100) * totalRequired);
+      const remainingToMin = Math.max(0, minRequiredDays - totalOffice);
+      const bufferDays = Math.max(0, totalOffice - minRequiredDays);
+
+      // Calculate current consecutive compliant streak (check up to 24 weeks)
+      const streakWeeks = getLastNWeeks(24);
+      let streak = 0;
+      // If current week isn't finished yet, start streak check from current week if already compliant, else previous week
+      const startIdx = streakWeeks[0].isCompliant ? 0 : 1;
+      for (let i = startIdx; i < streakWeeks.length; i++) {
+        if (streakWeeks[i].isCompliant) streak++;
+        else break;
+      }
+
+      let status = 'Non-Compliant';
+      let statusColor = 'rose';
+      if (compliancePct >= minPct) {
+        status = 'Compliant ✓';
+        statusColor = 'emerald';
+      } else if (compliancePct >= minPct - 15) {
+        status = 'At Risk';
+        statusColor = 'amber';
+      }
+
+      const oldest = weeks[weeks.length - 1];
+      const newest = weeks[0];
+      const rangeLabel = `${formatShortDate(oldest.monday)} – ${formatShortDate(TODAY_DATE)}, ${TODAY_DATE.getFullYear()}`;
+      const titleLabel = numWeeks === 1 ? 'This Week' : `Last ${numWeeks} Weeks`;
+
+      return {
+        numWeeks,
+        titleLabel,
+        rangeLabel,
+        weeks,
+        totalOffice,
+        totalHolidays,
+        totalRequired,
+        weeksCompliant,
+        minRequiredDays,
+        remainingToMin,
+        bufferDays,
+        compliancePct,
+        streak,
+        status,
+        statusColor,
+        activeStartKey: toDateKey(oldest.monday),
+        activeEndKey: toDateKey(newest.friday)
+      };
+    }
+
+    // Cycle day status: Unmarked -> Office -> Holiday/PTO -> Unmarked
+    function cycleDayStatus(dateKey) {
+      const current = state.records[dateKey];
+      if (!current) state.records[dateKey] = 'office';
+      else if (current === 'office') state.records[dateKey] = 'holiday';
+      else delete state.records[dateKey];
+      saveState();
+      return state.records[dateKey] || null;
+    }
+
+    // =========================================================================
+    //  UI RENDERING
+    // =========================================================================
+    function applyTheme() {
+      if (state.darkMode) document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+    }
+
+    function renderHeader() {
+      const fullName = state.profile.name || 'Surbhi Sharma';
+      const first = fullName.split(' ')[0] || 'User';
+      const initials = fullName.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'SS';
+      document.getElementById('header-avatar').textContent = initials;
+      document.getElementById('header-firstname').textContent = first;
+      document.getElementById('welcome-name').textContent = fullName;
+      document.getElementById('company-badge').textContent = state.profile.company || 'Nutanix';
+    }
+
+    function renderHome() {
+      renderHeader();
+      // Window selector pills: 4W, 8W, 12W, This Week (plus custom default if 6W)
+      const options = [
+        { w: 4, label: '4W Rolling' },
+        { w: 8, label: '8W Rolling' },
+        { w: 12, label: '12W Rolling' },
+        { w: 1, label: 'This Week' }
+      ];
+      if (!options.some(o => o.w === Number(state.policy.rollingWeeks))) {
+        options.splice(1, 0, { w: Number(state.policy.rollingWeeks), label: `${state.policy.rollingWeeks}W Rolling` });
+      }
+
+      const pillsEl = document.getElementById('home-window-pills');
+      pillsEl.innerHTML = options.map(o => {
+        const active = o.w === Number(selectedWindowWeeks);
+        return `<button data-w="${o.w}" class="w-pill flex-1 shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition ${
+          active
+            ? 'bg-nutanix text-white shadow-sm shadow-nutanix/30'
+            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+        }">${o.label}</button>`;
+      }).join('');
+
+      pillsEl.querySelectorAll('.w-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedWindowWeeks = Number(btn.dataset.w);
+          renderHome();
+        });
+      });
+
+      const stats = calculateRollingStats(selectedWindowWeeks);
+      const minPct = Number(state.policy.minPct) || 75;
+
+      document.getElementById('selected-w-title').textContent = stats.titleLabel;
+      document.getElementById('selected-w-range').textContent = stats.rangeLabel;
+
+      // Status Badge
+      const badgeEl = document.getElementById('status-badge');
+      const badgeClasses = {
+        emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+        amber: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+        rose: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
+      };
+      badgeEl.className = `inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full ${badgeClasses[stats.statusColor]}`;
+      badgeEl.textContent = stats.status;
+
+      // Radial Ring
+      const r = 74;
+      const circ = 2 * Math.PI * r;
+      const clampedPct = Math.min(100, Math.max(0, stats.compliancePct));
+      const ring = document.getElementById('progress-ring');
+      ring.style.strokeDasharray = `${circ} ${circ}`;
+      ring.style.strokeDashoffset = circ - (clampedPct / 100) * circ;
+      ring.style.stroke = stats.statusColor === 'emerald' ? '#10B981' : (stats.statusColor === 'amber' ? '#F59E0B' : '#EF4444');
+
+      const angleDeg = (minPct / 100) * 360;
+      document.getElementById('target-marker-line').setAttribute('transform', `rotate(${angleDeg} 90 90)`);
+
+      document.getElementById('compliance-pct').textContent = `${stats.compliancePct}%`;
+      document.getElementById('min-target-label').textContent = `Target: ${minPct}%`;
+      document.getElementById('formula-text').textContent = `Formula: (${stats.totalOffice} in office ÷ ${stats.totalRequired} required days) × 100`;
+
+      // Quick Mark Today Button
+      const todayStatus = state.records[TODAY_STR];
+      const todayBtn = document.getElementById('btn-mark-today');
+      const todayBtnText = document.getElementById('btn-mark-today-text');
+      if (todayStatus === 'office') {
+        todayBtn.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] shadow-md bg-emerald-600 hover:bg-emerald-700 text-white';
+        todayBtnText.textContent = 'Today Marked: In Office ✓ (Tap to Undo)';
+      } else {
+        todayBtn.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] shadow-lg shadow-nutanix/25 bg-nutanix hover:bg-nutanix-dark text-white';
+        todayBtnText.textContent = 'Mark Today as In Office';
+      }
+
+      // 2x2 Metrics
+      document.getElementById('metric-attended').textContent = stats.totalOffice;
+      document.getElementById('metric-req-total').textContent = `/ ${stats.totalRequired}`;
+      document.getElementById('metric-holidays-sub').textContent = `${stats.totalHolidays} holiday/PTO excl.`;
+
+      document.getElementById('metric-weeks-ok').textContent = stats.weeksCompliant;
+      document.getElementById('metric-weeks-total').textContent = `/ ${stats.numWeeks} wks`;
+
+      document.getElementById('metric-streak').textContent = stats.streak;
+      document.getElementById('metric-streak-sub').textContent = stats.streak === 1 ? '1 compliant week' : 'consecutive compliant';
+
+      const remEl = document.getElementById('metric-remaining');
+      const remSub = document.getElementById('metric-remaining-sub');
+      if (stats.remainingToMin === 0) {
+        remEl.textContent = `+${stats.bufferDays}`;
+        remEl.className = 'text-2xl font-extrabold text-emerald-600 dark:text-emerald-400';
+        remSub.textContent = `buffer above ${minPct}% min`;
+      } else {
+        remEl.textContent = stats.remainingToMin;
+        remEl.className = 'text-2xl font-extrabold text-amber-600 dark:text-amber-400';
+        remSub.textContent = `more to hit ${minPct}% min`;
+      }
+
+      // Interactive Current Week Pills
+      const curWeek = stats.weeks[0];
+      document.getElementById('metric-week-count').textContent = `${curWeek.officeDays}/${curWeek.requiredDays}`;
+      const pillsContainer = document.getElementById('week-day-pills');
+      pillsContainer.innerHTML = curWeek.days.map(d => {
+        let cls = 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+        let sub = 'WFH';
+        if (d.status === 'office') { cls = 'bg-nutanix text-white shadow-sm shadow-nutanix/30'; sub = 'OFF'; }
+        else if (d.status === 'holiday') { cls = 'bg-amber-400 text-slate-900'; sub = 'PTO'; }
+        const ringCls = d.isToday ? 'ring-2 ring-indigo-950 dark:ring-white ring-offset-1 dark:ring-offset-slate-800' : '';
+        return `
+          <button data-day="${d.key}" class="wk-pill-btn py-2 rounded-xl flex flex-col items-center justify-center transition active:scale-95 ${cls} ${ringCls}">
+            <span class="text-xs font-extrabold leading-none">${d.label}</span>
+            <span class="text-[9px] font-bold opacity-85 mt-1">${sub}</span>
+          </button>`;
+      }).join('');
+
+      pillsContainer.querySelectorAll('.wk-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = cycleDayStatus(btn.dataset.day);
+          showToast(next === 'office' ? 'Marked In Office ✓' : (next === 'holiday' ? 'Marked Holiday / PTO' : 'Marked WFH / Unmarked'));
+          renderHome();
+        });
+      });
+
+      // Smart Rolling Insight Tip
+      const tipEl = document.getElementById('tip-message');
+      const wkNeeded = Math.max(0, curWeek.requiredDays - curWeek.officeDays);
+      if (stats.remainingToMin === 0) {
+        if (wkNeeded > 0) {
+          tipEl.textContent = `You're compliant at ${stats.compliancePct}% (+${stats.bufferDays} day buffer). Go ${wkNeeded} more day${wkNeeded === 1 ? '' : 's'} this week to hit ${curWeek.requiredDays}/${curWeek.requiredDays} and keep your streak alive!`;
+        } else {
+          tipEl.textContent = `Great job, Surbhi! You've hit your target for this week and hold a +${stats.bufferDays} day buffer in your ${stats.titleLabel.toLowerCase()} window.`;
+        }
+      } else {
+        tipEl.textContent = `You need ${stats.remainingToMin} more office day${stats.remainingToMin === 1 ? '' : 's'} to reach ${minPct}% compliance in your ${stats.titleLabel.toLowerCase()} window.${wkNeeded > 0 ? ` Completing ${wkNeeded} more day${wkNeeded === 1 ? '' : 's'} this week gets you back on track.` : ''}`;
+      }
+    }
+
+    function renderCalendar() {
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      document.getElementById('cal-month-title').textContent = `${monthNames[calMonth]} ${calYear}`;
+      const stats = calculateRollingStats(selectedWindowWeeks);
+      document.getElementById('cal-window-label').textContent = `Highlighting: ${stats.titleLabel}`;
+
+      const gridEl = document.getElementById('calendar-grid');
+      const firstDay = new Date(calYear, calMonth, 1);
+      const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const mandate = Number(state.policy.weeklyMandate) || 3;
+
+      let rowsHtml = '';
+      let dayCounter = 1 - startOffset;
+
+      while (dayCounter <= lastDate) {
+        let weekOffice = 0;
+        let weekHolidays = 0;
+        let rowInWindow = false;
+        let rowCells = '';
+
+        for (let col = 0; col < 7; col++) {
+          if (dayCounter < 1 || dayCounter > lastDate) {
+            rowCells += `<div class="h-10 rounded-xl bg-transparent"></div>`;
+          } else {
+            const dt = new Date(calYear, calMonth, dayCounter);
+            const key = toDateKey(dt);
+            const isWeekend = col === 5 || col === 6;
+            const isToday = key === TODAY_STR;
+            const st = state.records[key];
+            if (key >= stats.activeStartKey && key <= stats.activeEndKey) rowInWindow = true;
+
+            if (isWeekend) {
+              rowCells += `<div class="h-10 rounded-xl bg-slate-100/80 dark:bg-slate-900/60 flex items-center justify-center text-[11px] font-medium text-slate-400 dark:text-slate-600 select-none">${dayCounter}</div>`;
+            } else {
+              if (st === 'office') weekOffice++;
+              if (st === 'holiday') weekHolidays++;
+              let btnCls = 'bg-slate-50 dark:bg-slate-700/50 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-600/60';
+              let dot = '';
+              if (st === 'office') {
+                btnCls = 'bg-nutanix text-white shadow-sm shadow-nutanix/30 border border-nutanix';
+              } else if (st === 'holiday') {
+                btnCls = 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700';
+                dot = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 mt-0.5"></span>`;
+              }
+              const todayRing = isToday ? 'ring-2 ring-indigo-950 dark:ring-white ring-offset-1 dark:ring-offset-slate-800' : '';
+              rowCells += `
+                <button data-date="${key}" class="cal-day-btn h-10 rounded-xl flex flex-col items-center justify-center text-xs font-bold transition active:scale-95 ${btnCls} ${todayRing}">
+                  <span class="leading-none">${dayCounter}</span>
+                  ${dot}
+                </button>`;
+            }
+          }
+          dayCounter++;
+        }
+
+        const weekReq = Math.max(0, mandate - weekHolidays);
+        const weekOk = weekReq === 0 || weekOffice >= weekReq;
+        const wkBadgeCls = weekOk
+          ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30'
+          : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/50';
+        const rowBgCls = rowInWindow ? 'bg-nutanix-light/40 dark:bg-nutanix/10 rounded-2xl p-1 -mx-1 border border-nutanix/20' : '';
+
+        rowsHtml += `
+          <div class="grid grid-cols-8 gap-1 items-center ${rowBgCls}">
+            ${rowCells}
+            <div class="h-8 rounded-lg flex items-center justify-center text-[10px] font-extrabold ${wkBadgeCls}">
+              ${weekOffice}/${weekReq}${weekOk ? '✓' : ''}
+            </div>
+          </div>`;
+      }
+
+      gridEl.innerHTML = rowsHtml;
+
+      gridEl.querySelectorAll('.cal-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          cycleDayStatus(btn.dataset.date);
+          renderCalendar();
+          renderHome();
+        });
+      });
+    }
+
+    function renderHistory() {
+      const minPct = Number(state.policy.minPct) || 75;
+      const weeksDesc = getLastNWeeks(12); // index 0 = newest
+      const weeksAsc = [...weeksDesc].reverse(); // oldest -> newest for chart
+
+      document.getElementById('history-window-badge').textContent = selectedWindowWeeks === 1 ? 'This Week' : `Last ${selectedWindowWeeks}W`;
+      document.getElementById('history-threshold-line').style.bottom = `calc(${minPct}% * 0.78 + 12px)`;
+      document.getElementById('history-threshold-label').textContent = `${minPct}% Min`;
+
+      // 12-week trend bars
+      document.getElementById('history-bars').innerHTML = weeksAsc.map((w, idx) => {
+        const isInWindow = idx >= (weeksAsc.length - selectedWindowWeeks);
+        const heightPct = Math.min(100, Math.max(4, w.pct)) * 0.78;
+        const barColor = w.isCompliant
+          ? (isInWindow ? 'bg-emerald-500' : 'bg-emerald-500/35')
+          : (w.pct >= minPct - 15
+              ? (isInWindow ? 'bg-amber-500' : 'bg-amber-500/35')
+              : (isInWindow ? 'bg-rose-500' : 'bg-rose-500/35'));
+        return `
+          <div class="flex flex-col items-center justify-end h-full flex-1" title="${w.label}: ${w.pct}%">
+            <span class="text-[8px] font-bold ${isInWindow ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400'} mb-0.5">${w.officeDays}/${w.requiredDays}</span>
+            <div class="w-full max-w-[18px] rounded-t-md transition-all duration-500 ${barColor} ${isInWindow ? 'ring-1 ring-nutanix/40' : ''}" style="height: ${heightPct}%;"></div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('history-bar-labels').innerHTML = weeksAsc.map((w, idx) => {
+        const isInWindow = idx >= (weeksAsc.length - selectedWindowWeeks);
+        const dNum = w.monday.getDate();
+        const mShort = w.monday.toLocaleDateString('en-US', { month: 'short' })[0];
+        return `<div class="flex-1 text-center ${isInWindow ? 'text-nutanix dark:text-violet-300 font-extrabold' : ''}">${mShort}${dNum}</div>`;
+      }).join('');
+
+      // Weekly Breakdown Cards (newest first)
+      document.getElementById('history-cards').innerHTML = weeksDesc.map((w, idx) => {
+        const isInWindow = idx < selectedWindowWeeks;
+        const pillCls = w.isCompliant
+          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+          : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+        return `
+          <div class="m3-card bg-white dark:bg-slate-800 rounded-2xl p-4 border ${isInWindow ? 'border-nutanix/40 dark:border-nutanix/50' : 'border-slate-100 dark:border-slate-700/70'}">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${w.label}</h4>
+                  ${idx === 0 ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-nutanix text-white">NOW</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${isInWindow ? 'Inside active rolling window' : 'Older than active window'}</p>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${pillCls}">${w.isCompliant ? 'Compliant ✓' : 'Below Target'}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-slate-700 text-center">
+              <div>
+                <p class="text-[10px] font-semibold text-slate-400 uppercase">In Office</p>
+                <p class="text-sm font-extrabold text-slate-900 dark:text-white">${w.officeDays} / ${w.requiredDays}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-semibold text-slate-400 uppercase">PTO / Hol.</p>
+                <p class="text-sm font-extrabold text-amber-600 dark:text-amber-400">${w.holidayDays}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-semibold text-slate-400 uppercase">Score</p>
+                <p class="text-sm font-extrabold ${w.isCompliant ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${w.pct}%</p>
+              </div>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full mt-3 overflow-hidden">
+              <div class="h-full rounded-full ${w.isCompliant ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${Math.min(100, w.pct)}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderSettings() {
+      document.getElementById('setting-name').value = state.profile.name;
+      document.getElementById('setting-company').value = state.profile.company;
+      document.getElementById('setting-window-weeks').value = String(state.policy.rollingWeeks || 4);
+      document.getElementById('setting-weekly-mandate').value = String(state.policy.weeklyMandate || 3);
+      document.getElementById('setting-min-pct').value = state.policy.minPct;
+    }
+
+    // =========================================================================
+    //  NAVIGATION, TOAST & MODAL HELPERS
+    // =========================================================================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      ['home', 'calendar', 'history', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        const pill = btn.querySelector('.nav-pill');
+        const label = btn.querySelector('span');
+        if (isActive) {
+          btn.classList.add('text-nutanix', 'dark:text-violet-300');
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+          pill.classList.add('bg-nutanix-light', 'dark:bg-nutanix/25');
+          pill.classList.remove('bg-transparent');
+          label.classList.replace('font-semibold', 'font-bold');
+        } else {
+          btn.classList.remove('text-nutanix', 'dark:text-violet-300');
+          btn.classList.add('text-slate-500', 'dark:text-slate-400');
+          pill.classList.remove('bg-nutanix-light', 'dark:bg-nutanix/25');
+          pill.classList.add('bg-transparent');
+          label.classList.replace('font-bold', 'font-semibold');
+        }
+      });
+
+      if (tabName === 'home') renderHome();
+      if (tabName === 'calendar') renderCalendar();
+      if (tabName === 'history') renderHistory();
+      if (tabName === 'settings') renderSettings();
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      container.innerHTML = `<div class="toast-anim bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold px-4 py-2.5 rounded-full shadow-xl">${msg}</div>`;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { container.innerHTML = ''; }, 2400);
+    }
+
+    function openConfirmModal(title, body, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      modal.classList.remove('hidden');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        document.getElementById('modal-confirm').onclick = null;
+        document.getElementById('modal-cancel').onclick = null;
+      };
+      document.getElementById('modal-cancel').onclick = cleanup;
+      document.getElementById('modal-confirm').onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    //  EVENT BINDINGS
+    // =========================================================================
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById('btn-mark-today').addEventListener('click', () => {
+      if (state.records[TODAY_STR] === 'office') {
+        delete state.records[TODAY_STR];
+        showToast('Today unmarked (WFH)');
+      } else {
+        state.records[TODAY_STR] = 'office';
+        showToast('Marked Today as In Office ✓');
+      }
+      saveState();
+      renderHome();
+    });
+
+    document.getElementById('cal-prev-month').addEventListener('click', () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+    document.getElementById('cal-next-month').addEventListener('click', () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+
+    document.getElementById('btn-save-settings').addEventListener('click', () => {
+      state.profile.name = document.getElementById('setting-name').value.trim() || 'Surbhi Sharma';
+      state.profile.company = document.getElementById('setting-company').value.trim() || 'Nutanix';
+      state.policy.rollingWeeks = Number(document.getElementById('setting-window-weeks').value) || 4;
+      selectedWindowWeeks = state.policy.rollingWeeks;
+      state.policy.weeklyMandate = Number(document.getElementById('setting-weekly-mandate').value) || 3;
+      const pct = Number(document.getElementById('setting-min-pct').value);
+      state.policy.minPct = (pct >= 10 && pct <= 100) ? pct : 75;
+      saveState();
+      renderHeader();
+      renderHome();
+      showToast('Rolling policy saved ✓');
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const weeks = getLastNWeeks(12);
+      const rows = ['Week Range,In Office Days,Holiday/PTO Days,Required Days,Compliance %,Status,Employee,Company'];
+      weeks.forEach(w => {
+        rows.push(`"${w.label}",${w.officeDays},${w.holidayDays},${w.requiredDays},${w.pct}%,"${w.isCompliant ? 'Compliant' : 'Below Target'}","${state.profile.name}","${state.profile.company}"`);
+      });
+      downloadFile('nutanix-wfo-weekly-report-2026.csv', rows.join('\n'), 'text/csv');
+      showToast('Weekly CSV report downloaded');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const payload = {
+        profile: state.profile,
+        policy: state.policy,
+        rollingSummary: calculateRollingStats(selectedWindowWeeks),
+        weeklyBreakdown: getLastNWeeks(12)
+      };
+      downloadFile('nutanix-wfo-weekly-report-2026.json', JSON.stringify(payload, null, 2), 'application/json');
+      showToast('Weekly JSON report downloaded');
+    });
+
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      openConfirmModal('Reset Demo Data?', 'This will restore the pre-seeded 12-week attendance records ending Dec 30, 2026.', () => {
+        state = structuredClone(DEFAULT_STATE);
+        selectedWindowWeeks = state.policy.rollingWeeks;
+        saveState();
+        applyTheme();
+        switchTab('home');
+        showToast('Demo data restored');
+      });
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      openConfirmModal('Clear All Data?', 'All marked office days and holidays will be permanently removed.', () => {
+        state.records = {};
+        saveState();
+        renderHome();
+        showToast('All attendance data cleared');
+      });
+    });
+
+    // Boot App
+    applyTheme();
+    renderHome();
+  </script>
+</body>
+</html>
